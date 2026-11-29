@@ -5,6 +5,7 @@ const quickLinks = [
   { href: "/doctors", label: "Find a Doctor" },
   { href: "/appointments", label: "My Appointments" },
   { href: "/profile", label: "My Profile" },
+  { href: "/api-docs", label: "API Documentation" },
 ];
 
 const specialties = [
