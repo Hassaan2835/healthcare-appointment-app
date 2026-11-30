@@ -32,7 +32,7 @@ Goal: 3-5 real commits every day
 - [x] Day 21: API documentation
 
 ## Week 4 - Polish (14 - 22 Nov)
-- [ ] Day 22: Pagination + Filters
+- [x] Day 22: Pagination + Filters
 - [ ] Day 23: Reviews & Ratings
 - [ ] Day 24: Admin management
 - [ ] Day 25: SEO + Metadata

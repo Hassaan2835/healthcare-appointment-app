@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import DoctorCard from "@/components/DoctorCard";
+import Pagination from "@/components/Pagination";
 import Spinner from "@/components/ui/Spinner";
 import { SPECIALTIES } from "@/data/doctors";
 import { SORT_OPTIONS } from "@/lib/doctors-api";
@@ -20,6 +21,12 @@ export default function DoctorsPage() {
   const [sort, setSort] = useState("newest");
   const [doctors, setDoctors] = useState([]);
   const [total, setTotal] = useState(0);
+  // Day 22: pagination — the API already paged server-side (Day 15),
+  // the listing just never asked for a page. Default 9 fills the
+  // 3-column grid exactly; the selector offers 6 / 9 / 12 / 20.
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(1);
+  const [pageSize, setPageSize] = useState(9);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
@@ -61,7 +68,26 @@ export default function DoctorsPage() {
     setMaxFee("");
     setMinExperience("");
     setSort("newest");
+    setPage(1);
   }
+
+  // Day 22: any filter, search or sort change starts back at page 1 —
+  // otherwise the list can land on a page that no longer exists.
+  const filterKey = JSON.stringify([
+    debounced,
+    specialty,
+    availableOnly,
+    debouncedFees,
+    minExperience,
+    sort,
+  ]);
+  const previousFilterKey = useRef(filterKey);
+  useEffect(() => {
+    if (previousFilterKey.current !== filterKey) {
+      previousFilterKey.current = filterKey;
+      setPage(1);
+    }
+  }, [filterKey]);
 
   useEffect(() => {
     let cancelled = false;
@@ -76,6 +102,8 @@ export default function DoctorsPage() {
     if (debouncedFees.max !== "") params.set("maxFee", debouncedFees.max);
     if (minExperience !== "") params.set("minExperience", minExperience);
     if (sort !== "newest") params.set("sort", sort);
+    params.set("page", String(page));
+    params.set("limit", String(pageSize));
 
     fetch("/api/doctors?" + params.toString())
       .then((response) => {
@@ -86,6 +114,11 @@ export default function DoctorsPage() {
         if (cancelled) return;
         setDoctors(data.doctors || []);
         setTotal(data.total ?? 0);
+        setPages(data.pages ?? 1);
+        // The database path answers the requested page even past the
+        // last one, so clamp back to the final page instead of showing
+        // an empty grid.
+        if (data.pages && page > data.pages) setPage(data.pages);
       })
       .catch(() => {
         if (!cancelled) setError("The doctors list could not be loaded. Please try again.");
@@ -97,7 +130,7 @@ export default function DoctorsPage() {
     return () => {
       cancelled = true;
     };
-  }, [debounced, specialty, availableOnly, debouncedFees, minExperience, sort, reloadKey]);
+  }, [debounced, specialty, availableOnly, debouncedFees, minExperience, sort, page, pageSize, reloadKey]);
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-16">
@@ -253,16 +286,27 @@ export default function DoctorsPage() {
         </div>
       ) : (
         <>
-          <p className="mt-10 text-sm text-slate-600 dark:text-slate-400" aria-live="polite">
-            Showing {doctors.length} of {total} doctors
-          </p>
-
           {doctors.length > 0 ? (
-            <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {doctors.map((doctor) => (
-                <DoctorCard key={doctor.id} doctor={doctor} />
-              ))}
-            </div>
+            <>
+              <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {doctors.map((doctor) => (
+                  <DoctorCard key={doctor.id} doctor={doctor} />
+                ))}
+              </div>
+              {/* Day 22: pagination — page numbers, Prev / Next, the
+                  "Showing X–Y of Z" count and a per-page selector. */}
+              <Pagination
+                page={page}
+                pages={pages}
+                total={total}
+                pageSize={pageSize}
+                onPageChange={setPage}
+                onPageSizeChange={(size) => {
+                  setPageSize(size);
+                  setPage(1);
+                }}
+              />
+            </>
           ) : (
             <div className="mt-4 rounded-2xl border border-dashed border-slate-200 dark:border-white/15 bg-white dark:bg-navy-800/50 px-6 py-12 text-center">
               <p className="font-medium text-slate-900 dark:text-white">No doctors found</p>
