@@ -7,6 +7,7 @@ import {
   sortDoctors,
   paginate,
 } from "@/lib/doctors-api";
+import { getDoctorsRatingSummaries } from "@/lib/reviews-api";
 import { doctorQuerySchema, validateBody } from "@/lib/validation";
 import { handleApiError } from "@/lib/api-errors";
 
@@ -79,8 +80,17 @@ export async function GET(request) {
       prisma.doctor.count({ where }),
     ]);
 
+    // Day 23: each card now carries the doctor's real average rating
+    // and review count from their Review rows, so the listing never
+    // shows a made-up rating for a database doctor.
+    const summaries = await getDoctorsRatingSummaries(
+      records.map((record) => record.id)
+    );
+
     return NextResponse.json({
-      doctors: records.map(serializeDbDoctor),
+      doctors: records.map((record) =>
+        serializeDbDoctor(record, summaries.get(record.id))
+      ),
       total,
       page,
       limit,

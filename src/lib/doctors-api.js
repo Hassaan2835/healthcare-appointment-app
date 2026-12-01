@@ -31,9 +31,12 @@ export function sortDoctors(doctors, sort) {
 }
 
 // One public shape for a doctor, whichever source it came from.
-// Fields the database does not store yet (hospital, city, rating, ...) are
+// Fields the database does not store yet (hospital, city, ...) are
 // null on database records and filled in on sample records.
-export function serializeDbDoctor(doctor) {
+// Day 23: `ratingSummary` is the doctor's real average/count from
+// their Review rows ({ average, count }); without it the listing
+// shows no rating instead of a made-up one.
+export function serializeDbDoctor(doctor, ratingSummary = null) {
   return {
     id: doctor.id,
     name: doctor.user?.name || "Dr. (name not set)",
@@ -46,8 +49,8 @@ export function serializeDbDoctor(doctor) {
     timings: null,
     languages: [],
     experienceYears: doctor.experience,
-    rating: null,
-    reviews: 0,
+    rating: ratingSummary?.average ?? null,
+    reviews: ratingSummary?.count ?? 0,
     fee: doctor.fee,
     available: doctor.available,
     availableToday: doctor.available,

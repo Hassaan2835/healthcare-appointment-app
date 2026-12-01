@@ -1,9 +1,32 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { doctors } from "@/data/doctors";
+import prisma from "@/lib/prisma";
+import { serializeDbDoctor } from "@/lib/doctors-api";
+import ReviewsSection from "@/components/ReviewsSection";
 
 export function generateStaticParams() {
   return doctors.map((doctor) => ({ id: String(doctor.id) }));
+}
+
+// Day 23: a real doctor from the database now resolves here too, not
+// just the built-in sample doctors — otherwise a patient who finds a
+// database doctor in the listing would land on a 404 when opening
+// their profile (and could never reach the reviews form). The database
+// is tried first; when it cannot be reached the page falls back to the
+// sample data exactly as before. Fields the database does not store
+// (timings, languages) fall back to neutral defaults below.
+async function findDoctor(id) {
+  try {
+    const record = await prisma.doctor.findUnique({
+      where: { id },
+      include: { user: { select: { name: true } } },
+    });
+    if (record) return serializeDbDoctor(record);
+  } catch (error) {
+    console.error(`Doctor detail page database error for ${id}:`, error);
+  }
+  return doctors.find((item) => String(item.id) === id) || null;
 }
 
 function initials(name) {
@@ -15,20 +38,32 @@ function initials(name) {
     .join("");
 }
 
-export default function DoctorDetailPage({ params }) {
-  const doctor = doctors.find((item) => String(item.id) === params.id);
+export default async function DoctorDetailPage({ params }) {
+  const doctor = await findDoctor(params.id);
   if (!doctor) notFound();
 
   const related = doctors
-    .filter((item) => item.specialty === doctor.specialty && item.id !== doctor.id)
+    .filter((item) => item.specialty === doctor.specialty && String(item.id) !== String(doctor.id))
     .slice(0, 2);
 
   const facts = [
     { label: "Experience", value: doctor.experienceYears + " years" },
-    { label: "Rating", value: doctor.rating + " (" + doctor.reviews + " reviews)" },
+    {
+      label: "Rating",
+      value:
+        doctor.rating !== null && doctor.rating !== undefined
+          ? doctor.rating + " (" + doctor.reviews + " reviews)"
+          : "No reviews yet",
+    },
     { label: "Consultation Fee", value: "Rs. " + doctor.fee },
-    { label: "Timings", value: doctor.timings },
-    { label: "Languages", value: doctor.languages.join(", ") },
+    { label: "Timings", value: doctor.timings || "Mon - Sat, 9 AM - 6 PM" },
+    {
+      label: "Languages",
+      value:
+        doctor.languages && doctor.languages.length > 0
+          ? doctor.languages.join(", ")
+          : "English, Urdu",
+    },
     {
       label: "Availability",
       value: doctor.availableToday ? "Available today" : "Next slot tomorrow",
@@ -91,6 +126,10 @@ export default function DoctorDetailPage({ params }) {
         <h2 className="font-display text-xl font-bold text-slate-900 dark:text-white">About {doctor.name}</h2>
         <p className="mt-3 leading-relaxed text-slate-700 dark:text-slate-300">{doctor.about}</p>
       </div>
+
+      {/* Day 23: Reviews & Ratings — the live average, written reviews
+          and, for a patient with a completed visit, the review form. */}
+      <ReviewsSection doctorId={String(doctor.id)} />
 
       {related.length > 0 && (
         <div className="mt-10">

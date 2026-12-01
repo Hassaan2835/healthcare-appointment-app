@@ -243,6 +243,48 @@ export const doctorQuerySchema = z.object({
     }),
 });
 
+// POST /api/doctors/[id]/reviews — { rating (1-5), comment? }.
+// The doctor id comes from the URL, not the body, so it cannot be
+// smuggled in to review a different doctor.
+export const reviewSchema = z.object({
+  rating: z
+    .number({
+      required_error: "Please choose a star rating.",
+      invalid_type_error: "Please choose a star rating.",
+    })
+    .int("Please choose a whole number of stars.")
+    .min(1, "Please choose a star rating between 1 and 5.")
+    .max(5, "Please choose a star rating between 1 and 5."),
+  comment: z
+    .string({ invalid_type_error: "Your review must be text." })
+    .trim()
+    .max(1000, "Your review is too long (max 1000 characters).")
+    .optional()
+    .default(""),
+});
+
+// GET /api/doctors/[id]/reviews query string — lenient by design:
+// invalid values fall back to safe defaults instead of erroring.
+//   page: >= 1, defaults to 1 · limit: 1-50, defaults to 10
+export const reviewQuerySchema = z.object({
+  page: z
+    .string()
+    .optional()
+    .transform((value) => {
+      const page = Number.parseInt(value || "1", 10);
+      return Number.isFinite(page) && page > 0 ? page : 1;
+    }),
+  limit: z
+    .string()
+    .optional()
+    .transform((value) => {
+      const limit = Number.parseInt(value || "10", 10);
+      return Number.isFinite(limit) && limit > 0
+        ? Math.min(limit, MAX_LIMIT)
+        : 10;
+    }),
+});
+
 // Validate a parsed body (or query object) against a schema.
 // Returns { value } on success, or { errors } — a list of
 // { field, message } in schema order, first error first.

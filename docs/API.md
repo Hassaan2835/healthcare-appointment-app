@@ -36,7 +36,10 @@ changed), `500`/`503` the database cannot be reached.
 | Method | Path | Auth | Description |
 | ------ | ---- | ---- | ----------- |
 | GET | `/api/doctors` | — | List doctors: search (`q`), `specialty`, `available`, fee range (`minFee`/`maxFee`), `minExperience`, `sort` (`fee-asc`, `fee-desc`, `experience`, `newest`), `page`, `limit` (default 20, max 50). Falls back to built-in sample data (`"source": "sample"`) when the database is unreachable. |
-| GET | `/api/doctors/[id]` | — | One doctor, database first, then sample data. `404` when unknown. |
+| GET | `/api/doctors/[id]` | — | One doctor, database first, then sample data. `404` when unknown. Database doctors carry their real average rating and review count. |
+| GET | `/api/doctors/[id]/reviews` | — | A doctor's reviews, newest first: `{ average, count, reviews, total, page, limit, pages, canReview, myReview, source }`. `page` (default 1), `limit` (default 10, max 50). Signed in with a completed visit, `canReview` is `true` and `myReview` holds your own review. Sample doctors return their fixed rating/count with no written reviews. |
+| POST | `/api/doctors/[id]/reviews` | Yes | Leave a review: `{ rating (1-5), comment? }`. Needs a `COMPLETED` appointment with the doctor (`403` otherwise). One review per patient per doctor — posting again updates it (`200` on update, `201` on create). |
+| DELETE | `/api/reviews/[id]` | Yes | Delete your own review (or any review as admin). |
 | POST | `/api/appointments` | Yes | Book a visit: `{ doctorId, date ("YYYY-MM-DD"), slot ("HH:MM AM/PM", optional), reason?, notes? }`. Date must be in the future. `201` on success, `404` for an unknown doctor, `409` for a taken slot. Sends a booking-confirmation email when SMTP is configured. |
 | PATCH | `/api/appointments/[id]` | Yes | Reschedule: `{ date, slot?, reason?, notes? }`. Only the patient who booked it (or an admin), only while `PENDING` or `CONFIRMED`. `reason`/`notes` are only overwritten when present. |
 | DELETE | `/api/appointments/[id]` | Yes | Cancel. The record is kept with status `CANCELLED`, never hard-deleted. |

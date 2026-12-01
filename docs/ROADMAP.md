@@ -33,7 +33,7 @@ Goal: 3-5 real commits every day
 
 ## Week 4 - Polish (14 - 22 Nov)
 - [x] Day 22: Pagination + Filters
-- [ ] Day 23: Reviews & Ratings
+- [x] Day 23: Reviews & Ratings
 - [ ] Day 24: Admin management
 - [ ] Day 25: SEO + Metadata
 - [ ] Day 26: Tests

@@ -29,6 +29,7 @@ model User {
 
   doctorProfile Doctor?
   appointments  Appointment[] @relation("PatientAppointments")
+  reviews       Review[]      @relation("PatientReviews")
 }
 
 model Doctor {
@@ -44,6 +45,7 @@ model Doctor {
   updatedAt      DateTime @updatedAt
 
   appointments Appointment[]
+  reviews      Review[]
 }
 
 enum AppointmentStatus {
@@ -68,4 +70,29 @@ model Appointment {
 
   @@index([doctorId, date])
   @@index([patientId])
+}
+
+// Day 23: Reviews & Ratings.
+//
+// One review per patient per doctor (@@unique([patientId, doctorId])):
+// a patient who has visited the same doctor twice updates the same
+// review instead of stacking up several. A review is only accepted
+// after a COMPLETED appointment with that doctor — the check lives in
+// POST /api/doctors/[id]/reviews, not in the model, so the rule stays
+// next to the API that enforces it. The average rating and review
+// count shown on the listing and detail pages are computed from these
+// rows (see src/lib/reviews-api.js); nothing is cached on Doctor.
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  comment   String?
+  patientId String
+  patient   User     @relation("PatientReviews", fields: [patientId], references: [id], onDelete: Cascade)
+  doctorId  String
+  doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([patientId, doctorId])
+  @@index([doctorId])
 }

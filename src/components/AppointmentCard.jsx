@@ -5,6 +5,7 @@
 // Day 14: status pill and panel now come from the shared ui primitives
 // (StatusBadge, Card) instead of local copies of the same styles.
 
+import Link from "next/link";
 import { Card, StatusBadge } from "@/components/ui";
 import AppointmentActions from "@/components/AppointmentActions";
 
@@ -48,6 +49,17 @@ export default function AppointmentCard({ appointment }) {
             and completed ones stay as history. */}
         {(appointment.status === "PENDING" || appointment.status === "CONFIRMED") && (
           <AppointmentActions appointmentId={appointment.id} currentDate={new Date(appointment.date).toISOString()} />
+        )}
+        {/* Day 23: a completed visit unlocks a review of the doctor —
+            the link jumps straight to the reviews section of their
+            profile, where the form is waiting. */}
+        {appointment.status === "COMPLETED" && (
+          <Link
+            href={`/doctors/${appointment.doctorId}#reviews`}
+            className="text-sm font-semibold text-mint-600 dark:text-mint-300 transition hover:text-mint-700 dark:hover:text-mint-200"
+          >
+            Rate your visit &rarr;
+          </Link>
         )}
       </div>
     </Card>

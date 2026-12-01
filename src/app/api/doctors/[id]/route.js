@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { serializeDbDoctor, serializeSampleDoctor } from "@/lib/doctors-api";
+import { getDoctorRatingSummary } from "@/lib/reviews-api";
 import { doctors as sampleDoctors } from "@/data/doctors";
 
 // GET /api/doctors/[id] — one doctor by id.
@@ -15,7 +16,13 @@ export async function GET(request, { params }) {
       include: { user: { select: { name: true } } },
     });
     if (record) {
-      return NextResponse.json({ doctor: serializeDbDoctor(record), source: "database" });
+      // Day 23: a database doctor's detail carries their real average
+      // rating and review count from their Review rows.
+      const summary = await getDoctorRatingSummary(record.id);
+      return NextResponse.json({
+        doctor: serializeDbDoctor(record, summary),
+        source: "database",
+      });
     }
   } catch (error) {
     console.error(`GET /api/doctors/${id} database error, trying sample data:`, error);
