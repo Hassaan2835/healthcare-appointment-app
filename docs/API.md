@@ -43,6 +43,11 @@ changed), `500`/`503` the database cannot be reached.
 | POST | `/api/appointments` | Yes | Book a visit: `{ doctorId, date ("YYYY-MM-DD"), slot ("HH:MM AM/PM", optional), reason?, notes? }`. Date must be in the future. `201` on success, `404` for an unknown doctor, `409` for a taken slot. Sends a booking-confirmation email when SMTP is configured. |
 | PATCH | `/api/appointments/[id]` | Yes | Reschedule: `{ date, slot?, reason?, notes? }`. Only the patient who booked it (or an admin), only while `PENDING` or `CONFIRMED`. `reason`/`notes` are only overwritten when present. |
 | DELETE | `/api/appointments/[id]` | Yes | Cancel. The record is kept with status `CANCELLED`, never hard-deleted. |
+| GET | `/api/admin/users` | Admin | List users: search (`q`, name or email), `role` (`PATIENT`, `DOCTOR`, `ADMIN`, `all`), `page`, `limit` (default 10, max 50). Passwords are never returned. |
+| PATCH | `/api/admin/users/[id]` | Admin | Change a user's role: `{ role }`. Cannot change your own role, and the last admin cannot be demoted. |
+| DELETE | `/api/admin/users/[id]` | Admin | Delete a user — their appointments, reviews and doctor profile go with them. Cannot delete yourself or the last admin. |
+| PATCH | `/api/admin/appointments/[id]` | Admin | Move a booking along its lifecycle: `{ status }` — `PENDING` → `CONFIRMED`/`CANCELLED`, `CONFIRMED` → `COMPLETED`/`CANCELLED`. Closed bookings (`COMPLETED`/`CANCELLED`) cannot be reopened. The patient is emailed about the change. |
+| PATCH | `/api/admin/doctors/[id]` | Admin | Update a doctor's listing: any of `{ specialization, fee, experience, available }` — only the fields sent are updated. |
 | POST | `/api/register` | — | Create a patient account: `{ name, email, password (min 6), phone? }`. `201` on success, `409` when the email is already registered. |
 | PATCH | `/api/profile` | Yes | Update your own name and phone. Email and role can never be changed here. |
 | POST | `/api/profile/avatar` | Yes | Upload a profile picture (`multipart/form-data`, field `avatar`: JPG/PNG/WebP, max 2 MB). Stored under `public/uploads/avatars/`, URL saved on the user's `image` field. |

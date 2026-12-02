@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth-options";
 import prisma from "@/lib/prisma";
 import DashboardStats from "@/components/DashboardStats";
 import AdminAppointmentsTable from "@/components/AdminAppointmentsTable";
+import AdminDoctorAvailabilityToggle from "@/components/AdminDoctorAvailabilityToggle";
 import { Button } from "@/components/ui";
 
 export const metadata = {
@@ -17,8 +18,10 @@ export const metadata = {
 // ADMIN role check below — non-admin users are sent to their own
 // dashboard. Reads live counts and recent records from Prisma.
 //
-// Note: approving / cancelling bookings from here is a Day 24
-// (Admin management) job; this page is a read-only overview.
+// Day 24: the read-only overview now links into the management
+// pages (/admin/users, /admin/appointments) and the doctors list
+// carries an availability toggle — approving, cancelling and
+// user/doctor management live there, not on this page.
 const ADMIN_STAT_CARDS = [
   { key: "users", label: "Total users", hint: "Patients + doctors + admins" },
   { key: "doctors", label: "Doctors", hint: "Registered doctors" },
@@ -131,9 +134,12 @@ export default async function AdminDashboardPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button href="/doctors">View Doctors</Button>
-          <Button href="/dashboard" variant="outline">
-            Patient Dashboard
+          <Button href="/admin/users">Manage Users</Button>
+          <Button href="/admin/appointments" variant="outline">
+            Manage Appointments
+          </Button>
+          <Button href="/doctors" variant="outline">
+            View Doctors
           </Button>
         </div>
       </div>
@@ -148,7 +154,13 @@ export default async function AdminDashboardPage() {
             Recent appointments
           </h2>
           <p className="text-sm text-slate-500">
-            {totalAppointments} total
+            {totalAppointments} total ·{" "}
+            <a
+              href="/admin/appointments"
+              className="font-medium text-mint-600 hover:underline dark:text-mint-400"
+            >
+              Manage all →
+            </a>
           </p>
         </div>
         {recentAppointments.length > 0 ? (
@@ -194,7 +206,7 @@ export default async function AdminDashboardPage() {
                       </p>
                     </div>
                   </div>
-                  <div className="text-right text-sm">
+                  <div className="flex flex-col items-end gap-1.5 text-right text-sm">
                     <p className="font-semibold text-slate-900 dark:text-white">
                       {doctor._count.appointments} booking
                       {doctor._count.appointments === 1 ? "" : "s"}
@@ -208,6 +220,10 @@ export default async function AdminDashboardPage() {
                     >
                       {doctor.available ? "Available" : "Unavailable"}
                     </p>
+                    <AdminDoctorAvailabilityToggle
+                      doctorId={doctor.id}
+                      available={doctor.available}
+                    />
                   </div>
                 </li>
               ))}

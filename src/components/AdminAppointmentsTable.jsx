@@ -4,8 +4,13 @@
 //
 // Day 14: the status pill now comes from the shared StatusBadge
 // primitive instead of a local copy of the status styles.
+//
+// Day 24: with showActions the table gains an Actions column with
+// the admin Confirm / Complete / Cancel buttons; the read-only
+// dashboard keeps it off, the /admin/appointments page turns it on.
 
 import { StatusBadge } from "@/components/ui";
+import AdminAppointmentActions from "@/components/AdminAppointmentActions";
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString("en-GB", {
@@ -15,7 +20,7 @@ function formatDate(value) {
   });
 }
 
-export default function AdminAppointmentsTable({ appointments }) {
+export default function AdminAppointmentsTable({ appointments, showActions = false }) {
   return (
     <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-navy-800/70 shadow-sm dark:shadow-card">
       <table className="w-full min-w-[640px] text-left text-sm">
@@ -36,6 +41,11 @@ export default function AdminAppointmentsTable({ appointments }) {
             <th scope="col" className="px-5 py-4 font-semibold">
               Status
             </th>
+            {showActions && (
+              <th scope="col" className="px-5 py-4 font-semibold">
+                Actions
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -69,6 +79,14 @@ export default function AdminAppointmentsTable({ appointments }) {
               <td className="px-5 py-4">
                 <StatusBadge status={appointment.status} />
               </td>
+              {showActions && (
+                <td className="px-5 py-4">
+                  <AdminAppointmentActions
+                    appointmentId={appointment.id}
+                    status={appointment.status}
+                  />
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

@@ -1,7 +1,7 @@
 // Day 19: email notifications for appointment lifecycle events.
 //
 // Sends a plain-text + HTML email to the patient when an appointment
-// is booked, rescheduled or cancelled. Transport is plain SMTP via
+// is booked, rescheduled, cancelled, confirmed or completed. Transport is plain SMTP via
 // nodemailer, configured entirely from environment variables:
 //
 //   SMTP_HOST, SMTP_PORT (default 587), SMTP_SECURE ("true" for 465),
@@ -85,12 +85,17 @@ const SUBJECTS = {
   booked: "Your appointment is booked",
   rescheduled: "Your appointment has been rescheduled",
   cancelled: "Your appointment has been cancelled",
+  // Day 24: admin confirms a booking or marks a visit complete.
+  confirmed: "Your appointment is confirmed",
+  completed: "Your visit is complete",
 };
 
 const HEADINGS = {
   booked: "Your appointment is booked",
   rescheduled: "Your appointment has been rescheduled",
   cancelled: "Your appointment has been cancelled",
+  confirmed: "Your appointment is confirmed",
+  completed: "Your visit is complete",
 };
 
 const INTROS = {
@@ -98,11 +103,16 @@ const INTROS = {
     "Thank you for booking with us. Here are the details of your appointment:",
   rescheduled:
     "Your appointment has been moved. Here are the updated details:",
+  confirmed:
+    "Good news — the clinic has confirmed your appointment. Here are the details:",
+  completed:
+    "Thank you for visiting us. Your appointment is now marked complete — you can leave a review for your doctor from your dashboard:",
   cancelled:
     "Your appointment has been cancelled as requested. Here are the details for your records:",
 };
 
-// Build the booked / rescheduled / cancelled email for one appointment.
+// Build the booked / rescheduled / cancelled / confirmed /
+// completed email for one appointment.
 // `appointment` is the Prisma record with patient and doctor included
 // (see the appointments routes); the serializer shape works too as
 // long as patientName / patientEmail / doctorName are present.
@@ -159,7 +169,8 @@ export function buildAppointmentEmail(type, appointment) {
 }
 
 // Send the lifecycle email for an appointment. `type` is one of
-// "booked" | "rescheduled" | "cancelled". Never throws.
+// "booked" | "rescheduled" | "cancelled" | "confirmed" | "completed".
+// Never throws.
 export async function sendAppointmentEmail(type, appointment) {
   const to = appointment.patient?.email || appointment.patientEmail;
   if (!to) return { sent: false, reason: "no-recipient" };

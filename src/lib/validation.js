@@ -285,6 +285,97 @@ export const reviewQuerySchema = z.object({
     }),
 });
 
+// Day 24: admin management schemas.
+//
+// GET /api/admin/users query string — lenient by design, like the
+// doctors query above: invalid values fall back to safe defaults.
+//   q: free text, matched against name and email
+//   role: "PATIENT" | "DOCTOR" | "ADMIN" | "all" (default "all")
+//   page: >= 1, defaults to 1 · limit: 1-50, defaults to 10
+export const adminUsersQuerySchema = z.object({
+  q: z.string().trim().default(""),
+  role: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .transform((value) =>
+      ["PATIENT", "DOCTOR", "ADMIN"].includes(value) ? value : "all"
+    )
+    .default("all"),
+  page: z
+    .string()
+    .optional()
+    .transform((value) => {
+      const page = Number.parseInt(value || "1", 10);
+      return Number.isFinite(page) && page > 0 ? page : 1;
+    }),
+  limit: z
+    .string()
+    .optional()
+    .transform((value) => {
+      const limit = Number.parseInt(value || "10", 10);
+      return Number.isFinite(limit) && limit > 0
+        ? Math.min(limit, MAX_LIMIT)
+        : 10;
+    }),
+});
+
+// PATCH /api/admin/users/[id] — { role }.
+// Only the role can change here: name, email and password stay with
+// the profile routes, and an admin's own role is guarded in the
+// route, not the schema.
+export const adminUserRoleSchema = z.object({
+  role: z.enum(["PATIENT", "DOCTOR", "ADMIN"], {
+    required_error: "Please choose a role.",
+    invalid_type_error: "Please choose a valid role.",
+  }),
+});
+
+// PATCH /api/admin/appointments/[id] — { status }.
+// The admin moves a booking along its lifecycle: a PENDING booking
+// can be confirmed or cancelled, a CONFIRMED one completed or
+// cancelled. The route rejects moves from a closed status (409),
+// so the schema only has to check the value is a real status.
+export const adminAppointmentStatusSchema = z.object({
+  status: z.enum(["CONFIRMED", "COMPLETED", "CANCELLED"], {
+    required_error: "Please choose a status.",
+    invalid_type_error: "Please choose a valid status.",
+  }),
+});
+
+// PATCH /api/admin/doctors/[id] — any of
+// { specialization?, fee?, experience?, available? }.
+// All fields are optional and only the ones sent are updated, so a
+// one-click availability toggle can send { available: false } alone.
+// At least one field must be present.
+export const adminDoctorUpdateSchema = z
+  .object({
+    specialization: z
+      .string({ invalid_type_error: "Specialization must be text." })
+      .trim()
+      .min(2, "Please enter a specialization.")
+      .max(100, "Specialization is too long (max 100 characters).")
+      .optional(),
+    fee: z
+      .number({ invalid_type_error: "Consultation fee must be a number." })
+      .int("Consultation fee must be a whole number.")
+      .min(0, "Consultation fee cannot be negative.")
+      .max(1000000, "Consultation fee is too high.")
+      .optional(),
+    experience: z
+      .number({ invalid_type_error: "Experience must be a number." })
+      .int("Experience must be a whole number of years.")
+      .min(0, "Experience cannot be negative.")
+      .max(80, "Experience cannot be more than 80 years.")
+      .optional(),
+    available: z
+      .boolean({ invalid_type_error: "Availability must be true or false." })
+      .optional(),
+  })
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "Nothing to update — send at least one field.",
+  });
+
 // Validate a parsed body (or query object) against a schema.
 // Returns { value } on success, or { errors } — a list of
 // { field, message } in schema order, first error first.
