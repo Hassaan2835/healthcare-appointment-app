@@ -1,12 +1,47 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import ThemeProvider from "@/components/ThemeProvider";
+import { SITE_DESCRIPTION, SITE_KEYWORDS, SITE_NAME, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
+// Day 25: site-wide SEO. The title template keeps every page title
+// consistent ("<Page> | HealthCare Appointments"); pages export only
+// their short title. Open Graph / Twitter tags describe the site when
+// a link is shared. metadataBase (and therefore canonical links) is
+// only set once NEXT_PUBLIC_SITE_URL is configured — no live URL is
+// known yet, so none is invented.
 export const metadata = {
-  title: "HealthCare - Premium Doctor Appointments",
-  description:
-    "Book appointments with verified doctors in Rawalpindi and Islamabad - premium care, transparent fees, zero waiting.",
+  metadataBase: SITE_URL ? new URL(SITE_URL) : undefined,
+  title: {
+    default: "HealthCare - Premium Doctor Appointments",
+    template: "%s | " + SITE_NAME,
+  },
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  authors: [{ name: SITE_NAME }],
+  creator: SITE_NAME,
+  openGraph: {
+    type: "website",
+    locale: "en_PK",
+    siteName: SITE_NAME,
+    title: "HealthCare - Premium Doctor Appointments",
+    description: SITE_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary",
+    title: "HealthCare - Premium Doctor Appointments",
+    description: SITE_DESCRIPTION,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
 };
 
 // Day 13: apply the saved (or system) theme before first paint so

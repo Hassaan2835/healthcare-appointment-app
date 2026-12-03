@@ -1,8 +1,11 @@
 import BookingForm from "@/components/BookingForm";
 
 export const metadata = {
-  title: "Book an Appointment - HealthCare",
+  // Day 25: short title — the root layout adds the site name. Private
+  // page, kept out of search results.
+  title: "Book an Appointment",
   description: "Book an appointment with a verified doctor in Rawalpindi or Islamabad.",
+  robots: { index: false, follow: false },
 };
 
 export default function AppointmentsPage({ searchParams }) {

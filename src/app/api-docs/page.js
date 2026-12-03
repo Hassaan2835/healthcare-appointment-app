@@ -7,7 +7,8 @@ import spec from "../../../public/openapi.json";
 // only lays it out in the app's navy/mint theme.
 
 export const metadata = {
-  title: "API Documentation - HealthCare Appointment App",
+  // Day 25: short title — the root layout adds the site name.
+  title: "API Documentation",
   description:
     "REST API reference for the HealthCare Appointment App: doctors, appointments, registration, profile and avatars.",
 };

@@ -8,9 +8,12 @@ import Pagination from "@/components/Pagination";
 import { Button } from "@/components/ui";
 
 export const metadata = {
-  title: "Manage Appointments | Admin | Healthcare Appointment App",
+  // Day 25: short title — the root layout adds the site name. Private
+  // page, kept out of search results.
+  title: "Manage Appointments | Admin",
   description:
     "Confirm, complete or cancel bookings from the admin panel.",
+  robots: { index: false, follow: false },
 };
 
 // Day 24: Admin management — all bookings in one place.

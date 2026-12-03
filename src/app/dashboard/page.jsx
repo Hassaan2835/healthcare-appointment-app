@@ -9,9 +9,12 @@ import Pagination from "@/components/Pagination";
 import { Button } from "@/components/ui";
 
 export const metadata = {
-  title: "My Dashboard | Healthcare Appointment App",
+  // Day 25: short title — the root layout adds the site name. Private
+  // page, kept out of search results.
+  title: "My Dashboard",
   description:
     "Your upcoming and past appointments, at a glance. Book, track and manage your visits.",
+  robots: { index: false, follow: false },
 };
 
 // Day 11: Patient Dashboard.

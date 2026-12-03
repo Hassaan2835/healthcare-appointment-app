@@ -8,9 +8,12 @@ import AdminDoctorAvailabilityToggle from "@/components/AdminDoctorAvailabilityT
 import { Button } from "@/components/ui";
 
 export const metadata = {
-  title: "Admin Dashboard | Healthcare Appointment App",
+  // Day 25: short title — the root layout adds the site name. Private
+  // page, kept out of search results.
+  title: "Admin Dashboard",
   description:
     "Overview of patients, doctors and appointments across the clinic.",
+  robots: { index: false, follow: false },
 };
 
 // Day 12: Admin Dashboard UI.

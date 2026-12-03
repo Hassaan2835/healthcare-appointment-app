@@ -3,10 +3,38 @@ import { notFound } from "next/navigation";
 import { doctors } from "@/data/doctors";
 import prisma from "@/lib/prisma";
 import { serializeDbDoctor } from "@/lib/doctors-api";
+import { pageMetadata, physicianJsonLd } from "@/lib/seo";
 import ReviewsSection from "@/components/ReviewsSection";
 
 export function generateStaticParams() {
   return doctors.map((doctor) => ({ id: String(doctor.id) }));
+}
+
+// Day 25: each doctor gets a real search title and description —
+// "<Name> - <Specialty> | HealthCare Appointments" — instead of
+// inheriting the generic site title. Unknown ids fall back to the
+// site default (the page itself still 404s below).
+export async function generateMetadata({ params }) {
+  const doctor = await findDoctor(params.id);
+  if (!doctor) return {};
+  return pageMetadata({
+    title:
+      doctor.name +
+      " - " +
+      doctor.specialty +
+      (doctor.city ? " in " + doctor.city : ""),
+    description:
+      "Book an appointment with " +
+      doctor.name +
+      ", " +
+      doctor.specialty +
+      " with " +
+      doctor.experienceYears +
+      " years of experience. Consultation fee Rs. " +
+      doctor.fee +
+      ".",
+    path: "/doctors/" + doctor.id,
+  });
 }
 
 // Day 23: a real doctor from the database now resolves here too, not
@@ -72,6 +100,13 @@ export default async function DoctorDetailPage({ params }) {
 
   return (
     <section className="mx-auto max-w-6xl px-4 py-14">
+      {/* Day 25: Physician structured data for this doctor. */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(physicianJsonLd(doctor)),
+        }}
+      />
       <Link href="/doctors" className="text-sm font-medium text-mint-600 dark:text-mint-300 transition hover:text-mint-700 dark:hover:text-mint-200">
         &larr; Back to all doctors
       </Link>

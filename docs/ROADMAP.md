@@ -35,7 +35,7 @@ Goal: 3-5 real commits every day
 - [x] Day 22: Pagination + Filters
 - [x] Day 23: Reviews & Ratings
 - [x] Day 24: Admin management
-- [ ] Day 25: SEO + Metadata
+- [x] Day 25: SEO + Metadata
 - [ ] Day 26: Tests
 - [ ] Day 27: Open-source contribution
 - [ ] Day 28: Portfolio update

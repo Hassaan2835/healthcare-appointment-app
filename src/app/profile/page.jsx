@@ -6,8 +6,11 @@ import ProfileForm from "@/components/ProfileForm";
 import AvatarUpload from "@/components/AvatarUpload";
 
 export const metadata = {
-  title: "My Profile | Healthcare Appointment App",
+  // Day 25: short title — the root layout adds the site name. Private
+  // page, kept out of search results.
+  title: "My Profile",
   description: "Your account details and appointment summary.",
+  robots: { index: false, follow: false },
 };
 
 // This page is also covered by the auth middleware; the session
