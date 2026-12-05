@@ -59,6 +59,17 @@ Without SMTP settings the app still works: the email is skipped and
 logged to the console instead, and a failed send never fails the
 booking itself.
 
+## Contributing
+
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for setup,
+testing and pull-request instructions. Please also read the
+[Code of Conduct](CODE_OF_CONDUCT.md). Found a security issue? See
+[SECURITY.md](SECURITY.md) — report it privately, not in a public issue.
+
+## License
+
+This project is licensed under the MIT License — see [LICENSE](LICENSE).
+
 ## Author
 
 **Hassaan Khan** — [GitHub](https://github.com/Hassaan2835) | [Portfolio](https://www.hassaankhan.dev)
