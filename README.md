@@ -73,3 +73,6 @@ This project is licensed under the MIT License — see [LICENSE](LICENSE).
 ## Author
 
 **Hassaan Khan** — [GitHub](https://github.com/Hassaan2835) | [Portfolio](https://www.hassaankhan.dev)
+
+Portfolio entry for this project (title, description, tech stack, key
+features, links): see [docs/PORTFOLIO.md](docs/PORTFOLIO.md).
