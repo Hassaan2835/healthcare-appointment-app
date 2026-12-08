@@ -40,4 +40,4 @@ Goal: 3-5 real commits every day
 - [x] Day 27: Open-source contribution
 - [x] Day 28: Portfolio update
 - [x] Day 29: Final README with screenshots
-- [ ] Day 30: Final deployment
+- [x] Day 30: Final deployment

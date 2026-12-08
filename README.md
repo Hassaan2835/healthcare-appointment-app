@@ -7,7 +7,7 @@
 
 Full-stack healthcare appointment booking app built with **Next.js, Node.js and Prisma** — patients find verified doctors in Rawalpindi and Islamabad, book a visit in minutes, and manage everything from one dashboard. Admins run the whole clinic from theirs.
 
-> 30-day build project by **Hassaan Khan** — Full Stack Developer (Rawalpindi, Pakistan). Days 1–29 are shipped; Day 30 (final deployment) is the last step.
+> 30-day build project by **Hassaan Khan** — Full Stack Developer (Rawalpindi, Pakistan). All 30 days are shipped; the app is deployment-ready — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the live-deploy steps.
 
 ## Screenshots
 
@@ -140,7 +140,13 @@ The full reference is in [docs/API.md](docs/API.md) and the live in-app page at 
 
 ## Deployment
 
-The app targets **Vercel** — connect the repo and deploy, no extra config needed. Set `DATABASE_URL`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET` and `NEXT_PUBLIC_SITE_URL` in the project settings. Day 30 of the roadmap is the final deployment; no live URL is published in this repo yet — it will be added here once the deployment is confirmed.
+The app targets **Vercel** and is deployment-ready — see the step-by-step
+guide in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md): create a hosted PostgreSQL
+database, import the repo in Vercel, set `DATABASE_URL`, `NEXTAUTH_URL`,
+`NEXTAUTH_SECRET` and `NEXT_PUBLIC_SITE_URL`, then deploy and verify. The live
+deployment itself still has to be done once in the Vercel dashboard, so **no
+live URL is published in this repo yet** — it will be added here once a
+deployment is confirmed loading.
 
 ## Roadmap
 
