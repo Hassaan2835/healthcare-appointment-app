@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { doctors } from "@/data/doctors";
+import { useEffect, useMemo, useState } from "react";
 import { Button, Input, Select } from "@/components/ui";
 
 const TIME_SLOTS = [
@@ -21,10 +20,38 @@ export default function BookingForm({ initialDoctorId = "" }) {
   const [needsLogin, setNeedsLogin] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [booked, setBooked] = useState(null);
+  const [doctors, setDoctors] = useState([]);
+  const [loadingDoctors, setLoadingDoctors] = useState(true);
+
+  // The dropdown must offer real database doctors: POST
+  // /api/appointments looks the doctorId up in the database, so the
+  // sample records in src/data/doctors.js (numeric ids) can never be
+  // booked. Fetch the same list the doctors page shows.
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/doctors?limit=50")
+      .then((response) => response.json())
+      .then((data) => {
+        if (cancelled) return;
+        const list = Array.isArray(data?.doctors) ? data.doctors : [];
+        setDoctors(
+          [...list].sort((a, b) => String(a.name).localeCompare(String(b.name)))
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setDoctors([]);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingDoctors(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const doctor = useMemo(
     () => doctors.find((item) => String(item.id) === String(doctorId)),
-    [doctorId]
+    [doctors, doctorId]
   );
 
   const today = new Date().toISOString().split("T")[0];
@@ -147,10 +174,13 @@ export default function BookingForm({ initialDoctorId = "" }) {
         value={doctorId}
         onChange={(event) => setDoctorId(event.target.value)}
       >
-        <option value="">Choose a doctor...</option>
+        <option value="">
+          {loadingDoctors ? "Loading doctors..." : "Choose a doctor..."}
+        </option>
         {doctors.map((item) => (
           <option key={item.id} value={item.id}>
-            {item.name} - {item.specialty} ({item.city})
+            {item.name} - {item.specialty}
+            {item.city ? ` (${item.city})` : ""}
           </option>
         ))}
       </Select>
@@ -158,7 +188,9 @@ export default function BookingForm({ initialDoctorId = "" }) {
       {doctor && (
         <div className="mt-4 flex items-center justify-between rounded-xl bg-slate-100 dark:bg-navy-900/80 px-4 py-3 text-sm">
           <span className="text-slate-700 dark:text-slate-300">
-            {doctor.hospital} - {doctor.timings}
+            {doctor.hospital
+              ? `${doctor.hospital}${doctor.timings ? ` - ${doctor.timings}` : ""}`
+              : doctor.specialty}
           </span>
           <span className="font-semibold text-mint-600 dark:text-mint-300">Fee Rs. {doctor.fee}</span>
         </div>
