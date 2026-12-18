@@ -11,6 +11,7 @@ import AppointmentActions from "@/components/AppointmentActions";
 
 function formatDate(value) {
   return new Date(value).toLocaleDateString("en-GB", {
+    timeZone: "Asia/Karachi",
     weekday: "short",
     day: "numeric",
     month: "long",

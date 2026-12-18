@@ -32,8 +32,7 @@ describe("bookingSchema", () => {
     expect(value.reason).toBe("Fever");
     expect(value.notes).toBe("");
     expect(value.dateTime).toBeInstanceOf(Date);
-    expect(value.dateTime.getFullYear()).toBe(2099);
-    expect(value.dateTime.getHours()).toBe(10);
+    expect(value.dateTime.toISOString()).toBe("2099-06-15T05:00:00.000Z");
   });
 
   it("defaults to a 09:00 start when no slot is given", () => {
@@ -41,7 +40,7 @@ describe("bookingSchema", () => {
       doctorId: "doc-1",
       date: FUTURE_DATE,
     });
-    expect(value.dateTime.getHours()).toBe(9);
+    expect(value.dateTime.toISOString()).toBe("2099-06-15T04:00:00.000Z");
   });
 
   it("rejects a missing doctor", () => {
@@ -107,7 +106,7 @@ describe("rescheduleSchema", () => {
       reason: "Running late",
     });
     expect(errors).toBeUndefined();
-    expect(value.dateTime.getHours()).toBe(14);
+    expect(value.dateTime.toISOString()).toBe("2099-06-15T09:30:00.000Z");
     expect(value.hasReason).toBe(true);
     expect(value.hasNotes).toBe(false);
   });

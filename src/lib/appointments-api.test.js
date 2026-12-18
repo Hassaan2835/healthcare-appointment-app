@@ -33,20 +33,16 @@ describe("parseSlot", () => {
 });
 
 describe("combineDateAndSlot", () => {
-  it("folds a date and slot into one Date", () => {
+  it("folds a date and slot into one Date, reading the slot as Pakistan time", () => {
     const date = combineDateAndSlot("2099-06-15", "10:00 AM");
     expect(date).toBeInstanceOf(Date);
-    expect(date.getFullYear()).toBe(2099);
-    expect(date.getMonth()).toBe(5);
-    expect(date.getDate()).toBe(15);
-    expect(date.getHours()).toBe(10);
-    expect(date.getMinutes()).toBe(0);
+    // 10:00 PKT (UTC+5) is 05:00 UTC, whatever timezone tests run in.
+    expect(date.toISOString()).toBe("2099-06-15T05:00:00.000Z");
   });
 
-  it("defaults to 09:00 when no slot is given", () => {
+  it("defaults to 09:00 PKT when no slot is given", () => {
     const date = combineDateAndSlot("2099-06-15", null);
-    expect(date.getHours()).toBe(9);
-    expect(date.getMinutes()).toBe(0);
+    expect(date.toISOString()).toBe("2099-06-15T04:00:00.000Z");
   });
 
   it("returns null for impossible dates and bad slots", () => {
@@ -58,10 +54,13 @@ describe("combineDateAndSlot", () => {
 });
 
 describe("slotLabelFromDate", () => {
-  it("derives the slot label back from a stored datetime", () => {
-    expect(slotLabelFromDate(new Date(2099, 5, 15, 14, 30))).toBe("02:30 PM");
-    expect(slotLabelFromDate(new Date(2099, 5, 15, 9, 0))).toBe("09:00 AM");
-    expect(slotLabelFromDate(new Date(2099, 5, 15, 0, 15))).toBe("12:15 AM");
+  it("derives the slot label back from a stored datetime, in Pakistan time", () => {
+    // Stored instants are UTC; labels are PKT (UTC+5).
+    expect(slotLabelFromDate(new Date(Date.UTC(2099, 5, 15, 9, 30)))).toBe("02:30 PM");
+    expect(slotLabelFromDate(new Date(Date.UTC(2099, 5, 15, 4, 0)))).toBe("09:00 AM");
+    expect(slotLabelFromDate(new Date(Date.UTC(2099, 5, 14, 19, 15)))).toBe("12:15 AM");
+    // Round trip: a combined slot labels back as itself.
+    expect(slotLabelFromDate(combineDateAndSlot("2099-06-15", "09:00 AM"))).toBe("09:00 AM");
   });
 
   it("returns an empty string for an invalid date", () => {

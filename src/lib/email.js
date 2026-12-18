@@ -44,6 +44,7 @@ function formatWhen(date) {
   const d = new Date(date);
   if (Number.isNaN(d.getTime())) return String(date);
   return d.toLocaleString("en-GB", {
+    timeZone: "Asia/Karachi",
     weekday: "long",
     day: "numeric",
     month: "long",
